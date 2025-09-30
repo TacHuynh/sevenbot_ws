@@ -1,0 +1,32 @@
+source ~/arduinoRobotArmDevelopment/arduinoRobotArmDevelopment/sevenbot_ws/install/setup.bash
+sudo chmod 666 /dev/ttyUSB0
+ros2 launch sevenbot_control sevenbot_control.launch.py
+
+
+that's working
+
+now where to set a breakpoint in sevenbot_control.launch.py to debug the 
+
+[SevenBotSystemHardware]: Activating 7Bot hardware interface...
+
+[SevenBotSystemHardware]: Failed to open serial port '/dev/ttyUSB0': Invalid baud rate.
+
+rosdep install --from-paths src -y --ignore-src
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
+install/setup.bash
+
+in sevenbot_system_hardware.cpp change
+    // serial_port_.SetBaudRate(static_cast<LibSerial::BaudRate>(baud_rate_));
+    serial_port_.SetBaudRate(LibSerial::BaudRate::BAUD_115200);
+
+rm -rf build install
+ros2 launch moveit_setup_assistant setup_assistant.launch.py
+
+ros2 action send_goal /joint_trajectory_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory "{trajectory: {joint_names: [joint1, joint2, joint3, joint4, joint5, joint6, joint7], points: [{positions: [0,0,0,0,0,0,0], time_from_start: {sec: 2}}]}}"
+ros2 run controller_manager spawner joint_state_broadcaster --controller-manager /controller_manager
+ros2 run controller_manager spawner joint_trajectory_controller --controller-manager /controller_manager
+
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
+ros2 run --prefix "gdbserver localhost:3000" sevenbot_control joint_publisher
+
+ros2 pkg create --build-type ament_python grzebo_tutorial

@@ -1,0 +1,9 @@
+<library path="sevenbot_system_hardware">
+  <class name="sevenbot_control/SevenBotSystemHardware"
+         type="sevenbot_control::SevenBotSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control hardware interface for the 7Bot arm.
+    </description>
+  </class>
+</library>
